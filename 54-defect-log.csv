@@ -1,0 +1,27 @@
+Defect ID,Title,Module,Steps to reproduce,Expected,Actual,Severity,Priority,Evidence,Related test case
+D-01,Zip Code accepts letters and the account is created,Registration,"1. Open /parabank/register.htm
+2. Fill valid data and enter ABCDE in Zip Code
+3. Click Register",The form rejects a zip code that is not numeric.,The account is created with the zip code ABCDE and the customer is signed in. No validation message appears.,Medium,Medium,evidence/TC-REG-05.png,TC-REG-05
+D-02,Social Security Number accepts letters and the account is created,Registration,"1. Open /parabank/register.htm
+2. Fill valid data and enter ABC-DEF in SSN
+3. Click Register",The form rejects an SSN that is not nine digits.,"The account is created with the SSN ABC-DEF and the customer is signed in. SSN is the field used later by the recovery flow, so a non-numeric value makes the account unrecoverable.",High,High,evidence/TC-REG-06.png,TC-REG-06
+D-03,Two customers can register with the same SSN,Registration,"1. Register a customer with SSN 123456789 (qa_reg01_valid)
+2. Open /parabank/register.htm again
+3. Fill valid data with the same SSN 123456789 and a new username qa_r08_dupssn
+4. Click Register","A Social Security Number can belong to one customer only, so the second registration is rejected.",The second account is created with the same SSN and the customer is signed in. Two separate logins now exist for one identity.,High,High,evidence/TC-REG-08.png,TC-REG-08
+D-04,Phone number is the only field on the registration form that is never validated,Registration,"1. Open /parabank/register.htm
+2. Leave every field empty and click Register: every field except Phone # shows a required message
+3. Fill every field except Phone # and click Register","Phone # is treated like the other required fields, or it is clearly marked optional.","No message appears for Phone # in either case, and an account is created with no phone number stored.",Low,Low,evidence/TC-REG-03.png,TC-REG-03
+D-05,Forgot login info cannot find a customer who exists,Account recovery,"1. Register a customer with a known name, address and SSN
+2. Sign out
+3. Open /parabank/lookup.htm and enter those exact details
+4. Click Find My Login Info",The customer is found and the recovery path continues.,"The page shows ""The customer information provided could not be found."" The field values were read back before submitting and matched the registration data, and the same customer signs in normally with the username and password from registration.",High,High,evidence/TC-PWD-01.png,TC-PWD-01
+D-06,A negative transfer is accepted and the confirmation claims money moved when it did not,Transfer funds,"1. Sign in as a customer with two accounts, 19671 ($515.50) and 23001 ($0.00)
+2. Open /parabank/transfer.htm
+3. Select 19671 to 23001 and enter -100 as the amount
+4. Click Transfer",A negative amount is rejected and no confirmation is shown.,"The page shows ""Transfer Complete!"" and ""-$100.00 has been transferred from account #19671 to account #23001."" The Accounts Overview afterwards shows both balances unchanged, so the confirmation is false.",High,High,evidence/TC-TRF-01.png,TC-TRF-01
+D-07,A protected page shows an internal error instead of the login page when there is no session,Session,"1. Sign out from /parabank/logout.htm
+2. Open /parabank/overview.htm directly",The customer is sent to the login page or told the session has ended.,"The page shows ""An internal error has occurred and has been logged."" on /parabank/overview.htm. No account data is exposed, but the customer sees an internal error and has no way forward.",Medium,Medium,evidence/TC-SES-01.png,TC-SES-01
+D-08,"After registering a new account while signed in, the page header keeps the previous customer's name",Registration,"1. Sign in as one customer
+2. Open /parabank/register.htm and register a second customer
+3. Look at the side panel and the main area of the confirmation page",The whole page shows the customer who is actually signed in.,"The side panel still reads ""Welcome Nour Hassan"" while the main area reads ""Welcome qa_reg01_valid"". The session belongs to the new customer, so the header shows the wrong name.",Medium,Low,evidence/TC-REG-01.png,TC-REG-01
