@@ -1,0 +1,49 @@
+Test Case ID,Module,Title,Preconditions,Steps,Test Data,Expected Result,Actual Result,Status,Defect,Evidence
+TC-REG-01,Registration,Register a new customer with valid details,"Registration page open, no customer signed in.","1. Open /parabank/register.htm
+2. Fill every field with valid data
+3. Click Register",Nour Hassan / 45 Maple Street / Springfield / IL / 62704 / 2175550143 / 123456789 / qa_reg01_valid / Test@12345,"Account is created, the customer is signed in, and the account number is available.","Account created. The page shows ""Your account was created successfully. You are now logged in."" The side panel still shows the previous customer's name (Welcome Nour Hassan) while the main area shows the new one (Welcome qa_reg01_valid). The header mismatch is logged as D-08.",Pass,D-08,evidence/TC-REG-01.png
+TC-REG-02,Registration,Submit the registration form with every field empty,Registration page open.,"1. Open /parabank/register.htm
+2. Leave every field empty
+3. Click Register",None,Every required field shows its own validation message and no account is created.,Each field shows a message: First name is required. Last name is required. Address is required. City is required. State is required. Zip Code is required. Social Security Number is required. Username is required. Password is required. Password confirmation is required. Phone # shows no message at all. No account was created.,Pass,D-04,evidence/TC-REG-02.png
+TC-REG-03,Registration,Register with the phone number left empty,Registration page open.,"1. Open /parabank/register.htm
+2. Fill every field except Phone #
+3. Click Register","All valid data, Phone # empty, username qa_r03_nophone",Registration is blocked and Phone # is treated like the other required fields.,"Account created. The page shows ""Your account was created successfully. You are now logged in."" for qa_r03_nophone with no phone number stored. No validation message appeared for Phone #.",Fail,D-04,evidence/TC-REG-03.png
+TC-REG-04,Registration,Password and confirmation do not match,Registration page open.,"1. Open /parabank/register.htm
+2. Fill valid data, enter Test@12345 in Password and Test@99999 in Confirm
+3. Click Register","Password Test@12345, Confirm Test@99999, username qa_r04_mismatch",Registration is blocked with a message on the confirmation field.,"Blocked. The confirmation field shows ""Passwords did not match."" No account was created.",Pass,,evidence/TC-REG-04.png
+TC-REG-05,Registration,Register with letters in the Zip Code field,Registration page open.,"1. Open /parabank/register.htm
+2. Fill valid data but enter ABCDE in Zip Code
+3. Click Register","Zip Code ABCDE, username qa_r05_zip",Registration is rejected because a US zip code cannot contain letters.,"Account created with the zip code ABCDE. The page shows ""Your account was created successfully. You are now logged in."" No format validation on Zip Code.",Fail,D-01,evidence/TC-REG-05.png
+TC-REG-06,Registration,Register with letters in the SSN field,Registration page open.,"1. Open /parabank/register.htm
+2. Fill valid data but enter ABC-DEF in SSN
+3. Click Register","SSN ABC-DEF, username qa_r06_ssn",Registration is rejected because a Social Security Number must be nine digits.,"Account created with the SSN ABC-DEF. The page shows ""Your account was created successfully. You are now logged in."" No format validation on SSN.",Fail,D-02,evidence/TC-REG-06.png
+TC-REG-07,Registration,Register with a username that is already taken,Registration page open. The username qa_r03_nophone already exists.,"1. Open /parabank/register.htm
+2. Fill valid data and enter qa_r03_nophone as Username
+3. Click Register",Username qa_r03_nophone,Registration is rejected and the username field explains why.,"Blocked. The username field shows ""This username already exists."" No account was created.",Pass,,evidence/TC-REG-07.png
+TC-REG-08,Registration,Register a second customer with an SSN that is already registered,Registration page open. SSN 123456789 already belongs to qa_reg01_valid.,"1. Open /parabank/register.htm
+2. Fill valid data, reuse SSN 123456789, use username qa_r08_dupssn
+3. Click Register","SSN 123456789, username qa_r08_dupssn",Registration is rejected because that Social Security Number already belongs to a customer.,"Account created. The page shows ""Your account was created successfully. You are now logged in."" for qa_r08_dupssn with the SSN 123456789 that was already used by qa_reg01_valid.",Fail,D-03,evidence/TC-REG-08.png
+TC-LOG-01,Login,Sign in with a registered username and the correct password,Customer signed out.,"1. Open /parabank/index.htm
+2. Enter nourhassan_qa01 and Test@12345
+3. Click Log In",nourhassan_qa01 / Test@12345,The customer is signed in and the Accounts Overview page is shown.,Signed in. The browser moved to /parabank/overview.htm and the Accounts Overview table showed account 19671 with a balance of $515.50.,Pass,,evidence/TC-LOG-01.png
+TC-LOG-02,Login,Sign in with the correct username and a wrong password,Customer signed out.,"1. Open /parabank/index.htm
+2. Enter nourhassan_qa01 and WrongPass123
+3. Click Log In",nourhassan_qa01 / WrongPass123,The login is rejected with a generic error and the customer is not signed in.,"Rejected. The page shows ""The username and password could not be verified."" and stays on /parabank/login.htm. No session was created.",Pass,,evidence/TC-LOG-02.png
+TC-LOG-03,Login,Sign in with a username that does not exist,Customer signed out.,"1. Open /parabank/index.htm
+2. Enter no_such_user_9x and any password
+3. Click Log In",no_such_user_9x / Test@12345,"The same generic error as a wrong password, so the form does not reveal which usernames exist.","Rejected with ""The username and password could not be verified."", word for word the same message as the wrong password case. The form does not reveal whether the username exists.",Pass,,evidence/TC-LOG-03.png
+TC-LOG-04,Login,Sign in with both fields empty,Customer signed out.,"1. Open /parabank/index.htm
+2. Leave Username and Password empty
+3. Click Log In",None,The form is not submitted and the customer is told both fields are needed.,"Rejected. The page shows ""Please enter a username and password."" and no request was accepted.",Pass,,evidence/TC-LOG-04.png
+TC-PWD-01,Account recovery,Use Forgot login info with the exact details used at registration,"Customer signed out. The details used at registration were Nour Hassan, 45 Maple Street, Springfield, IL, 62704, SSN 123456789.","1. Open /parabank/lookup.htm
+2. Enter the registration details exactly
+3. Click Find My Login Info",Nour Hassan / 45 Maple Street / Springfield / IL / 62704 / 123456789,The customer's login details are found and the recovery path continues.,"Not found. The page shows ""The customer information provided could not be found."" The seven field values were read back from the page before submitting and matched the registration data exactly, and the same customer could sign in with the username and password that registration created. The recovery flow cannot find a customer who exists.",Fail,D-05,evidence/TC-PWD-01.png
+TC-PWD-02,Account recovery,Use Forgot login info with a wrong SSN,Customer signed out.,"1. Open /parabank/lookup.htm
+2. Enter the registration details with SSN 999999999
+3. Click Find My Login Info",Nour Hassan / 45 Maple Street / Springfield / IL / 62704 / 999999999,The lookup is rejected because the identity data does not match a customer.,"Rejected with ""The customer information provided could not be found."" The message is the same one a real customer receives, so it gives no clue that the SSN was the wrong field.",Pass,D-05,evidence/TC-PWD-02.png
+TC-TRF-01,Transfer funds,Transfer a negative amount between two accounts,Signed in as nourhassan_qa01 with two accounts: 19671 ($515.50) and 23001 ($0.00).,"1. Open /parabank/transfer.htm
+2. Select 19671 as the from account and 23001 as the to account
+3. Enter -100 as the amount
+4. Click Transfer","Amount -100, from 19671, to 23001","The transfer is rejected because the amount is negative, and no confirmation is shown.","Accepted. The page shows ""Transfer Complete!"" and ""-$100.00 has been transferred from account #19671 to account #23001."" The Accounts Overview afterwards still showed 19671 at $515.50 and 23001 at $0.00, so no money moved at all and the confirmation was false.",Fail,D-06,evidence/TC-TRF-01.png
+TC-SES-01,Session,Open a protected page after signing out,Customer has just signed out.,"1. Sign out from /parabank/logout.htm
+2. Open /parabank/overview.htm directly",None,"The customer is sent to the login page, or told the session has ended.","An error page. The browser stayed on /parabank/overview.htm and showed ""An internal error has occurred and has been logged."" No account data was displayed, but the customer is given an internal error instead of the login page.",Fail,D-07,evidence/TC-SES-01.png
